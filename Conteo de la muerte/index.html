@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contador de la Muerte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Nosifier&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nosifier', cursive;
+            background-color: #000;
+            color: #ccc;
+            background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Cstyle%3E.cracks %7B stroke:%23220000; stroke-width:1px; stroke-linecap:round; %7D .stain %7B fill:%23660000; opacity:0.3; %7D%3C/style%3E%3Crect width='100%25' height='100%25' fill='%23111'/%3E%3Cpath class='cracks' d='M50 0 L55 10 L45 10 Z M50 0 L40 5 L60 5 Z M50 0 L45 0 L55 0 Z' transform='scale(10,5) rotate(10) translate(2,2)'/%3E%3Cpath class='stain' d='M50 50 A20 20 0 1 0 70 60 A25 25 0 1 1 40 70 A30 30 0 1 0 65 80 Z' transform='translate(10,10) rotate(45)'/%3E%3Cpath class='stain' d='M80 20 A15 15 0 1 0 95 30 A20 20 0 1 1 70 40 A25 25 0 1 0 90 50 Z' transform='scale(0.5,0.5) translate(100,20) rotate(120)'/%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .death-counter-container {
+            font-family: 'Creepster', cursive;
+            background-color: rgba(10, 10, 10, 0.9);
+            border-radius: 1rem;
+            border: 2px solid #330000;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+        }
+
+        .bloody-btn {
+            background: linear-gradient(45deg, #8B0000, #FF0000);
+            color: #fff;
+            border: 2px solid #FF5555;
+            text-shadow: 0 0 10px #FF0000;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.7);
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .bloody-btn:hover {
+            background: linear-gradient(45deg, #600000, #CC0000);
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(255, 0, 0, 0.9);
+        }
+
+        .bloody-input {
+            background-color: #1a0a0a;
+            border: 2px solid #ff0000;
+            color: #fff;
+            box-shadow: inset 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        .bloody-input:focus {
+            outline: none;
+            border-color: #ff5555;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+
+        .loading-spinner {
+            border: 4px solid #330000;
+            border-top: 4px solid #ff0000;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .shake-animation {
+            animation: shake 0.8s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 5px rgba(255, 0, 0, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(255, 0, 0, 0.8); }
+            100% { text-shadow: 0 0 5px rgba(255, 0, 0, 0.5); }
+        }
+
+        .error-modal {
+            background-color: rgba(0, 0, 0, 0.9);
+        }
+
+        .error-content {
+            background: linear-gradient(45deg, #220000, #440000);
+            border: 3px solid #ff0000;
+            box-shadow: 0 0 30px #ff0000;
+        }
+
+        .skull-decoration {
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.7));
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="death-counter-container p-8 w-full max-w-2xl text-center">
+        <div class="flex items-center justify-center mb-6">
+            <span class="text-4xl skull-decoration">💀</span>
+            <h1 class="text-5xl md:text-6xl text-red-700 font-bold mx-4 tracking-wider pulse-animation">
+                CONTADOR DE LA MUERTE
+            </h1>
+            <span class="text-4xl skull-decoration">💀</span>
+        </div>
+
+        <p class="text-gray-400 mb-8 text-lg">Ingresa tu nombre completo para conocer tu destino final...</p>
+
+        <div class="mb-8">
+            <input type="text" id="name-input" placeholder="Ejemplo: Santiago Muñoz" 
+                   class="bloody-input p-4 text-center rounded-lg w-full mb-4 placeholder-gray-500 text-xl">
+            <button id="check-button" class="bloody-btn p-4 rounded-lg w-full font-bold text-2xl uppercase tracking-wider">
+                🔮 CONSULTAR TU DESTINO FINAL 🔮
+            </button>
+        </div>
+
+        <div id="result-container" class="space-y-6 mt-8 hidden">
+            <div class="bg-black bg-opacity-50 p-6 rounded-lg border border-red-900">
+                <p class="text-gray-400 text-lg mb-2">Tu tiempo restante:</p>
+                <p id="time-left" class="text-4xl md:text-5xl text-red-400 font-bold break-words"></p>
+            </div>
+            
+            <div class="bg-black bg-opacity-50 p-6 rounded-lg border border-red-900">
+                <p class="text-gray-400 text-lg mb-2">El universo susurra:</p>
+                <p id="cruel-message" class="text-lg md:text-xl text-red-300 italic leading-relaxed"></p>
+            </div>
+
+            <!-- INFO DE DEBUG -->
+            <div class="bg-black bg-opacity-30 p-3 rounded-lg border border-gray-800">
+                <p class="text-gray-500 text-sm">Fecha de muerte: <span id="debug-date" class="text-gray-400"></span></p>
+                <p class="text-gray-500 text-sm">Nombre consultado: <span id="debug-name" class="text-gray-400"></span></p>
+                <p class="text-gray-500 text-sm">Registros totales: <span id="debug-count" class="text-gray-400"></span></p>
+            </div>
+        </div>
+
+        <div id="status-message" class="mt-8 hidden">
+            <div id="loading-spinner" class="loading-spinner mx-auto"></div>
+            <p id="loading-text" class="mt-4 text-red-400 text-lg"></p>
+        </div>
+
+        <div class="mt-8 text-sm text-gray-600 border-t border-gray-800 pt-4">
+            <p>⚠️ <span id="persistence-status">Cargando sistema de persistencia...</span></p>
+        </div>
+    </div>
+
+    <div id="error-modal" class="error-modal fixed inset-0 flex items-center justify-center z-50 hidden">
+        <div class="error-content p-8 rounded-lg text-center w-full max-w-md">
+            <div class="text-4xl mb-4">💀</div>
+            <h2 class="text-3xl font-bold text-red-400 mb-4">¡ERROR FATAL!</h2>
+            <p id="error-message" class="text-gray-300 text-lg mb-6"></p>
+            <button onclick="closeErrorModal()" class="bloody-btn py-3 px-8 rounded-lg font-bold text-lg">
+                ACEPTAR MI DESTINO
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ✅ SISTEMA DE PERSISTENCIA MEJORADO - FUNCIONA LOCALMENTE
+        class DeathCounterDatabase {
+            constructor() {
+                this.storageKey = 'deathCounterRecords';
+                this.records = this.loadRecords();
+                this.updatePersistenceStatus();
+            }
+
+            loadRecords() {
+                try {
+                    // Verificar si localStorage está disponible
+                    if (typeof localStorage === 'undefined') {
+                        console.warn('localStorage no disponible, usando memoria temporal');
+                        return {};
+                    }
+                    
+                    const stored = localStorage.getItem(this.storageKey);
+                    if (stored) {
+                        const records = JSON.parse(stored);
+                        console.log('📂 Registros cargados:', Object.keys(records).length);
+                        return records;
+                    }
+                    return {};
+                } catch (error) {
+                    console.error('Error cargando registros:', error);
+                    return {};
+                }
+            }
+
+            saveRecords() {
+                try {
+                    if (typeof localStorage !== 'undefined') {
+                        localStorage.setItem(this.storageKey, JSON.stringify(this.records));
+                        console.log('💾 Registros guardados:', Object.keys(this.records).length);
+                    }
+                } catch (error) {
+                    console.error('Error guardando registros:', error);
+                }
+                this.updatePersistenceStatus();
+            }
+
+            updatePersistenceStatus() {
+                const statusElement = document.getElementById('persistence-status');
+                if (statusElement) {
+                    const count = Object.keys(this.records).length;
+                    statusElement.textContent = 
+                        `Sistema activo - ${count} destinos registrados para la eternidad`;
+                }
+            }
+
+            // ✅ GENERAR FECHA CONSISTENTE BASADA EN EL NOMBRE
+            generateConsistentDeathDate(name) {
+                // Crear un hash determinístico del nombre
+                let hash = 0;
+                for (let i = 0; i < name.length; i++) {
+                    hash = ((hash << 5) - hash) + name.charCodeAt(i);
+                    hash = hash & hash;
+                }
+                
+                // Fecha base: hoy
+                const deathDate = new Date();
+                
+                // Años entre 20 y 80 (basado en hash)
+                const yearsToAdd = Math.abs(hash % 60) + 20;
+                deathDate.setFullYear(deathDate.getFullYear() + yearsToAdd);
+                
+                // Meses y días basados en hash para consistencia
+                const monthsVariation = Math.abs(hash % 12);
+                const daysVariation = Math.abs((hash * 13) % 30);
+                deathDate.setMonth(deathDate.getMonth() + monthsVariation);
+                deathDate.setDate(deathDate.getDate() + daysVariation);
+                
+                console.log(`🔮 ${name}: Hash=${hash}, +${yearsToAdd}años → ${deathDate.toLocaleDateString()}`);
+                return deathDate;
+            }
+
+            getDeathDate(name) {
+                // Si ya existe, devolver la fecha guardada
+                if (this.records[name]) {
+                    const storedDate = new Date(this.records[name]);
+                    console.log(`📖 ${name}: Fecha existente → ${storedDate.toLocaleDateString()}`);
+                    return storedDate;
+                }
+                
+                // Si no existe, crear nueva fecha consistente
+                const newDate = this.generateConsistentDeathDate(name);
+                this.records[name] = newDate.toISOString();
+                this.saveRecords();
+                
+                console.log(`✨ ${name}: Nueva fecha → ${newDate.toLocaleDateString()}`);
+                return newDate;
+            }
+
+            getRecordsCount() {
+                return Object.keys(this.records).length;
+            }
+
+            getAllRecords() {
+                return this.records;
+            }
+        }
+
+        // FRASES CRUELES (mantener igual)
+        const cruelMessages = [
+            "El eco de los sueños que nunca cumpliste resuena en el vacío, un recordatorio final de la mediocridad que definiste. Cada segundo que pasa, el universo se regocija en el lento desvanecimiento de tu insignificante existencia mientras te acercas al abismo inevitable.",
+            "La esperanza es un veneno que te ha mantenido ilusionado hasta este instante. Mira el contador: el tiempo se agota, y te das cuenta de que todos los grandes planes que te hiciste no eran más que mentiras para justificar tu fracaso ante la mirada indiferente del cosmos.",
+            "Cada minuto de felicidad que creíste tener no fue más que un chiste cruel del destino. Tu vida, un camino lleno de decepciones y promesas rotas, ahora se reduce a un simple número que va a cero. No hay redención, solo el silencio eterno que te espera.",
+            "Pensaste que tenías un propósito, pero el reloj no miente. La fría verdad es que tu presencia es tan efímera como el vapor en un espejo. El mundo ni siquiera notará tu ausencia. Tu legado es el olvido puro, la nada absoluta que siempre te estuvo destinada.",
+            "El tiempo que te queda es un regalo que ya has desperdiciado. No hay un final feliz, no hay un último acto heroico. Solo hay el silencio que espera, y el amargo sabor del arrepentimiento por todo lo que no te atreviste a ser cuando aún había tiempo."
+        ];
+
+        // ELEMENTOS DEL DOM
+        const nameInput = document.getElementById('name-input');
+        const checkButton = document.getElementById('check-button');
+        const timeLeftDisplay = document.getElementById('time-left');
+        const cruelMessageDisplay = document.getElementById('cruel-message');
+        const debugDateDisplay = document.getElementById('debug-date');
+        const debugNameDisplay = document.getElementById('debug-name');
+        const debugCountDisplay = document.getElementById('debug-count');
+        const resultContainer = document.getElementById('result-container');
+        const statusMessageDiv = document.getElementById('status-message');
+        const loadingText = document.getElementById('loading-text');
+        const errorModal = document.getElementById('error-modal');
+        const errorMessageDisplay = document.getElementById('error-message');
+
+        // INICIALIZAR BASE DE DATOS
+        const database = new DeathCounterDatabase();
+
+        function formatName(name) {
+            return name.split(' ')
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                .join(' ')
+                .trim();
+        }
+
+        function isValidFullName(name) {
+            const trimmedName = name.trim();
+            const words = trimmedName.split(' ').filter(word => word.length > 0);
+            return words.length >= 2 && trimmedName.length >= 5;
+        }
+
+        // ✅ CÁLCULO PRECISO DEL TIEMPO RESTANTE
+        function calculateTimeLeft(deathDate) {
+            const now = new Date();
+            const diffMs = deathDate.getTime() - now.getTime();
+            
+            if (diffMs <= 0) {
+                return { units: [], isExpired: true };
+            }
+
+            const seconds = Math.floor(diffMs / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+
+            const years = Math.floor(days / 365);
+            const daysAfterYears = days % 365;
+            const months = Math.floor(daysAfterYears / 30);
+            const daysAfterMonths = daysAfterYears % 30;
+            const weeks = Math.floor(daysAfterMonths / 7);
+            const remainingDays = daysAfterMonths % 7;
+            const remainingHours = hours % 24;
+            const remainingMinutes = minutes % 60;
+            const remainingSeconds = seconds % 60;
+
+            const availableUnits = [
+                { value: years, label: 'año', plural: 'años' },
+                { value: months, label: 'mes', plural: 'meses' },
+                { value: weeks, label: 'semana', plural: 'semanas' },
+                { value: remainingDays, label: 'día', plural: 'días' },
+                { value: remainingHours, label: 'hora', plural: 'horas' },
+                { value: remainingMinutes, label: 'minuto', plural: 'minutos' },
+                { value: remainingSeconds, label: 'segundo', plural: 'segundos' }
+            ].filter(unit => unit.value > 0);
+
+            // Seleccionar 1-3 unidades aleatorias
+            const numUnits = Math.min(Math.max(1, Math.floor(Math.random() * 3)), availableUnits.length);
+            const selectedUnits = availableUnits.slice(0, numUnits);
+
+            return { units: selectedUnits, isExpired: false };
+        }
+
+        function formatTimeText(units) {
+            if (units.length === 0) return "0 segundos";
+            if (units.length === 1) return `${units[0].value} ${units[0].value === 1 ? units[0].label : units[0].plural}`;
+            
+            return units.map((unit, index) => {
+                const text = unit.value === 1 ? unit.label : unit.plural;
+                if (index === units.length - 1) return `y ${unit.value} ${text}`;
+                if (index === units.length - 2) return `${unit.value} ${text}`;
+                return `${unit.value} ${text},`;
+            }).join(' ');
+        }
+
+        function getRandomCruelMessage() {
+            return cruelMessages[Math.floor(Math.random() * cruelMessages.length)];
+        }
+
+        function showError(message) {
+            errorMessageDisplay.textContent = message;
+            errorModal.classList.remove('hidden');
+        }
+
+        function closeErrorModal() {
+            errorModal.classList.add('hidden');
+        }
+
+        function showLoading(message) {
+            statusMessageDiv.classList.remove('hidden');
+            loadingText.textContent = message;
+            resultContainer.classList.add('hidden');
+            checkButton.disabled = true;
+        }
+
+        function hideLoading() {
+            statusMessageDiv.classList.add('hidden');
+            checkButton.disabled = false;
+        }
+
+        // ✅ EVENTO PRINCIPAL CORREGIDO
+        checkButton.addEventListener('click', () => {
+            const rawName = nameInput.value.trim();
+            
+            if (!rawName) {
+                showError("💀 EL VACÍO TE RECLAMA... Introduce tu nombre completo.");
+                return;
+            }
+
+            if (!isValidFullName(rawName)) {
+                showError("💀 LA MUERTE EXIGE PRECISIÓN... Nombre y apellido completos (Ejemplo: Santiago Muñoz).");
+                return;
+            }
+
+            const formattedName = formatName(rawName);
+            showLoading(`🔮 CONSULTANDO EL DESTINO DE ${formattedName.toUpperCase()}...`);
+
+            // Pequeña pausa para efecto dramático
+            setTimeout(() => {
+                try {
+                    // ✅ OBTENER FECHA (SIEMPRE LA MISMA PARA EL MISMO NOMBRE)
+                    const deathDate = database.getDeathDate(formattedName);
+                    const timeLeft = calculateTimeLeft(deathDate);
+                    
+                    // ✅ ACTUALIZAR INTERFAZ
+                    hideLoading();
+                    resultContainer.classList.remove('hidden');
+                    
+                    // Información de debug
+                    debugDateDisplay.textContent = deathDate.toLocaleDateString('es-ES', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    debugNameDisplay.textContent = formattedName;
+                    debugCountDisplay.textContent = database.getRecordsCount();
+                    
+                    if (timeLeft.isExpired) {
+                        timeLeftDisplay.textContent = "0 SEGUNDOS";
+                        timeLeftDisplay.className = "text-4xl md:text-5xl text-red-600 font-bold break-words pulse-animation";
+                        cruelMessageDisplay.textContent = "💀 HAS LLEGADO AL FINAL. LA CUENTA REGRESIVA HA TERMINADO.";
+                    } else {
+                        const timeText = formatTimeText(timeLeft.units);
+                        timeLeftDisplay.textContent = timeText.toUpperCase();
+                        timeLeftDisplay.className = "text-4xl md:text-5xl text-red-400 font-bold break-words pulse-animation";
+                        cruelMessageDisplay.textContent = getRandomCruelMessage();
+                    }
+
+                    // Animaciones
+                    timeLeftDisplay.classList.add('shake-animation');
+                    cruelMessageDisplay.classList.add('shake-animation');
+                    setTimeout(() => {
+                        timeLeftDisplay.classList.remove('shake-animation');
+                        cruelMessageDisplay.classList.remove('shake-animation');
+                    }, 800);
+
+                    console.log('✅ Consulta exitosa:', {
+                        nombre: formattedName,
+                        fechaMuerte: deathDate.toISOString(),
+                        tiempoRestante: timeLeft.units
+                    });
+
+                } catch (error) {
+                    console.error('❌ Error:', error);
+                    showError("💀 ERROR CÓSMICO... Intenta nuevamente.");
+                    hideLoading();
+                }
+            }, 1000);
+        });
+
+        // Eventos adicionales
+        nameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkButton.click();
+        });
+
+        // ✅ INICIALIZACIÓN COMPLETA
+        console.log('🎯 Contador de la Muerte - Sistema de persistencia ACTIVO');
+        console.log('📊 Registros en base de datos:', database.getRecordsCount());
+    </script>
+</body>
+</html>
